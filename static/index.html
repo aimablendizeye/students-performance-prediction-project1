@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Performance Predictor</title>
+<style>
+:root{
+  --bg:#ffffff; --surface:#fff; --ink:#122528; --ink2:#586b6e; --line:#e3e9ea; --soft:#f3f7f7; --accent:#0f766e; --accent-ink:#fff; --accent-soft:#dff1ef;
+  --high:#d93a3c; --med:#e8793f; --low:#2678d6; --high-bg:#fcebeb; --med-bg:#fdf0e7; --low-bg:#e7f0fb;
+  --shadow:0 1px 2px rgba(18,37,40,.06),0 8px 24px rgba(18,37,40,.06);
+  color-scheme:light;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --serif:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font);padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+.wrap{max-width:1120px;margin:0 auto;padding-block:20px 56px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo svg{width:22px;height:22px;stroke:var(--accent-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header b{display:block;font:700 18px/1.2 var(--serif)}header span{font-size:13px;color:var(--ink2)}
+.chip{margin-left:auto;font-size:12px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.hero{margin:6px 0 22px;max-width:62ch}
+h1{font:700 clamp(26px,4vw,38px)/1.15 var(--serif);margin:0 0 8px;text-wrap:balance}
+.hero p{margin:0;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.sec{margin-bottom:22px}.sec:last-of-type{margin-bottom:0}
+.sec h2{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:0 0 12px}
+.sec h2 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:12px;letter-spacing:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}.f.wide{grid-column:1/-1}
+label,.lab{font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+label output{color:var(--accent);font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--ink2)}
+input[type=number],select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;background:var(--soft);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;font:inherit;font-weight:600;font-size:14px;color:var(--ink2);background:none;border:0;border-radius:8px;padding:9px 8px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{font:inherit;font-weight:700;font-size:15px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:11px;padding:13px 22px;cursor:pointer;flex:1 1 200px;min-height:48px;transition:filter .15s,transform .05s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}.btn[disabled]{opacity:.6;cursor:wait}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);flex:0 1 auto;font-weight:600}
+.examples{font-size:13px;color:var(--ink2);margin-top:12px}.examples button{font:inherit;font-size:13px;color:var(--accent);background:none;border:0;padding:0 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.result{position:sticky;top:16px}
+.empty{text-align:center;padding:36px 12px;color:var(--ink2)}
+.empty svg{width:56px;height:56px;stroke:var(--accent);fill:none;stroke-width:1.5;margin-bottom:10px;opacity:.85}
+.empty b{display:block;color:var(--ink);font:700 18px var(--serif);margin-bottom:4px}
+.gauge{position:relative;max-width:300px;margin:4px auto 0}
+.gauge svg{display:block;width:100%;overflow:visible}
+.gauge .mid{position:absolute;left:0;right:0;bottom:2px;text-align:center}
+.gauge .pct{font:700 44px/1 var(--serif)}.gauge .pct small{font-size:20px}
+.gauge .cap{font-size:12px;color:var(--ink2)}
+.verdict{text-align:center;margin:14px 0 6px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-weight:700;border-radius:999px;padding:5px 14px;font-size:14px}
+.pill i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.pill.High{background:var(--high-bg);color:var(--high)}.pill.Medium{background:var(--med-bg);color:var(--med)}.pill.Low{background:var(--low-bg);color:var(--low)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.kpi{background:var(--soft);border-radius:12px;padding:12px 14px}.kpi span{font-size:12px;color:var(--ink2)}.kpi b{display:block;font:700 28px/1.15 var(--serif)}.kpi small{font:500 12px var(--font);color:var(--ink2)}
+.result h3{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:18px 0 8px}
+.drv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr);gap:4px 10px;align-items:center;font-size:13px}
+.track{position:relative;height:12px}.track:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.track span{position:absolute;top:1px;height:10px;border-radius:5px}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);margin-top:6px}
+.todo{background:var(--accent-soft);border-radius:12px;padding:12px 14px}.todo ul{margin:6px 0 0;padding-left:20px}
+.foot{font-size:12px;color:var(--ink2);margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.err{background:var(--high-bg);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.hist{margin-top:18px}.hist table{width:100%;border-collapse:collapse;font-size:13px}
+.hist th,.hist td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.hist th{color:var(--ink2);font-weight:600}
+.hist .scroll{overflow-x:auto}
+.note{font-size:12.5px;color:var(--ink2);margin-top:22px;max-width:90ch}
+.fade{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.result{position:static}}
+@media (max-width:480px){.fields{grid-template-columns:1fr}.chip{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg></div>
+  <div><b>Student Performance Predictor</b><span>Early-warning support tool</span></div>
+  <span class="chip" id="chip">Loading model...</span>
+</header>
+
+<div class="hero">
+  <h1>Predict a student's final grade, and who needs support early.</h1>
+  <p>Enter what you know about a student. A trained machine-learning model estimates the final grade (out of 20), the chance of failing, and suggests how to help.</p>
+</div>
+
+<div class="grid">
+<form class="card" id="form" novalidate>
+  <div class="sec">
+    <h2><i>1</i>Grades so far</h2>
+    <div class="f wide" style="margin-bottom:14px">
+      <span class="lab" id="modeLab">Which grades do you have?</span>
+      <div class="seg" role="group" aria-labelledby="modeLab">
+        <button type="button" id="m-early" aria-pressed="true">First period only</button>
+        <button type="button" id="m-mid" aria-pressed="false">First and second</button>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="f"><label for="g1">First-period grade (G1) <output id="g1o">9</output></label><input type="range" id="g1" min="0" max="20" value="9"><span class="hint">0 to 20. 10 or more is a pass.</span></div>
+      <div class="f" id="g2box" hidden><label for="g2">Second-period grade (G2) <output id="g2o">8</output></label><input type="range" id="g2" min="0" max="20" value="8"><span class="hint">More accurate with both grades.</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><i>2</i>Attendance and habits</h2>
+    <div class="fields">
+      <div class="f"><label for="absences">Absences this year</label><input type="number" id="absences" min="0" max="93" value="10" inputmode="numeric"></div>
+      <div class="f"><label for="studytime">Study time per week</label><select id="studytime"><option value="1" selected>Under 2 hours</option><option value="2">2 to 5 hours</option><option value="3">5 to 10 hours</option><option value="4">Over 10 hours</option></select></div>
+      <div class="f"><label for="failures">Past class failures</label><input type="number" id="failures" min="0" max="4" value="1" inputmode="numeric"></div>
+      <div class="f"><label for="goout">Going out with friends <output id="gouto">4</output></label><input type="range" id="goout" min="1" max="5" value="4"><span class="hint">1 = very low, 5 = very high</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><i>3</i>Background</h2>
+    <div class="fields">
+      <div class="f"><label for="age">Age</label><input type="number" id="age" min="14" max="22" value="17" inputmode="numeric"></div>
+      <div class="f"><label for="Medu">Mother's education</label><select id="Medu"><option value="0">None</option><option value="1">Primary (up to grade 4)</option><option value="2" selected>Lower secondary</option><option value="3">Secondary</option><option value="4">Higher education</option></select></div>
+      <div class="f"><span class="lab" id="hl">Wants higher education</span><div class="seg" role="group" aria-labelledby="hl" data-key="higher"><button type="button" data-v="yes" aria-pressed="true">Yes</button><button type="button" data-v="no" aria-pressed="false">No</button></div></div>
+      <div class="f"><span class="lab" id="il">Internet at home</span><div class="seg" role="group" aria-labelledby="il" data-key="internet"><button type="button" data-v="yes" aria-pressed="true">Yes</button><button type="button" data-v="no" aria-pressed="false">No</button></div></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="go" type="submit">Predict performance</button>
+    <button class="btn ghost" id="reset" type="button">Reset</button>
+  </div>
+  <div class="examples">Try an example: <button type="button" data-ex="risk">student at risk</button> · <button type="button" data-ex="ok">student on track</button></div>
+  <div class="err" id="err" role="alert" hidden></div>
+</form>
+
+<aside class="card result" id="result" aria-live="polite">
+  <div class="empty" id="empty">
+    <svg viewBox="0 0 48 48" stroke-linecap="round" stroke-linejoin="round"><path d="M6 38V10"/><path d="M6 38h36"/><path d="M12 30l9-9 6 5 12-14"/></svg>
+    <b>Your prediction will appear here</b>
+    Fill in the form and press "Predict performance".
+  </div>
+  <div id="out" hidden></div>
+</aside>
+</div>
+
+<div class="card hist" id="histCard" hidden>
+  <h3 style="margin:0 0 8px;font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2)">Predictions this session</h3>
+  <div class="scroll"><table><thead><tr><th>#</th><th>G1</th><th>G2</th><th>Absences</th><th>Past failures</th><th>Predicted grade</th><th>Risk</th><th>Priority</th></tr></thead><tbody id="hist"></tbody></table></div>
+</div>
+
+<p class="note"><b>Use responsibly.</b> This tool supports early conversations and extra help. It must not be used to grade, to decide who passes, or for admissions, scholarships or discipline. The model learned from 649 students in two Portuguese schools (UCI Student Performance data), so a person should always review the result. Sex and school were deliberately not used as inputs.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const state = {mid:false, higher:"yes", internet:"yes"};
+const DEFAULTS = {g1:9,g2:8,absences:10,studytime:1,failures:1,goout:4,age:17,Medu:2,higher:"yes",internet:"yes"};
+const EXAMPLES = {
+  risk:{g1:7,g2:6,absences:14,studytime:1,failures:2,goout:5,age:18,Medu:1,higher:"no",internet:"no"},
+  ok:{g1:15,g2:16,absences:2,studytime:3,failures:0,goout:2,age:16,Medu:4,higher:"yes",internet:"yes"}
+};
+let n = 0;
+
+function setSeg(key, val){ state[key] = val; document.querySelectorAll('.seg[data-key="'+key+'"] button').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === val))); }
+document.querySelectorAll(".seg[data-key] button").forEach(b => b.addEventListener("click", () => setSeg(b.parentElement.dataset.key, b.dataset.v)));
+function setMode(mid){ state.mid = mid; $("m-early").setAttribute("aria-pressed", String(!mid)); $("m-mid").setAttribute("aria-pressed", String(mid)); $("g2box").hidden = !mid; }
+$("m-early").onclick = () => setMode(false); $("m-mid").onclick = () => setMode(true);
+[["g1","g1o"],["g2","g2o"],["goout","gouto"]].forEach(([a,b]) => $(a).addEventListener("input", () => $(b).textContent = $(a).value));
+
+function fill(v, mid){
+  ["g1","g2","absences","studytime","failures","goout","age","Medu"].forEach(k => $(k).value = v[k]);
+  [["g1","g1o"],["g2","g2o"],["goout","gouto"]].forEach(([a,b]) => $(b).textContent = $(a).value);
+  setSeg("higher", v.higher); setSeg("internet", v.internet); setMode(mid);
+}
+$("reset").onclick = () => { fill(DEFAULTS, false); $("err").hidden = true; };
+document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { fill(EXAMPLES[b.dataset.ex], true); $("form").requestSubmit(); });
+
+function gauge(risk, tier){
+  const col = "var(--" + {High:"high",Medium:"med",Low:"low"}[tier] + ")", p = Math.round(risk*100);
+  const pt = f => { const a = Math.PI*(1-f); return [(100+80*Math.cos(a)).toFixed(1), (100-80*Math.sin(a)).toFixed(1)]; };
+  const tick = f => { const a = Math.PI*(1-f), x1=100+68*Math.cos(a), y1=100-68*Math.sin(a), x2=100+92*Math.cos(a), y2=100-92*Math.sin(a); return '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" style="stroke:var(--ink2)" stroke-width="1.5"/>'; };
+  return '<div class="gauge"><svg viewBox="0 0 200 112" role="img" aria-label="Chance of failing '+p+' percent"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" style="stroke:var(--soft)" stroke-width="16" stroke-linecap="round" pathLength="100"/>' +
+    '<path d="M20 100 A80 80 0 0 1 180 100" fill="none" style="stroke:'+col+'" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="'+Math.max(1,p)+' 100"/>' + tick(.2) + tick(.5) +
+    '<text x="16" y="111" font-size="8" style="fill:var(--ink2)" text-anchor="middle">0%</text><text x="184" y="111" font-size="8" style="fill:var(--ink2)" text-anchor="middle">100%</text></svg>' +
+    '<div class="mid"><div class="pct" style="color:'+col+'">'+p+'<small>%</small></div><div class="cap">chance of failing</div></div></div>';
+}
+function drivers(list){
+  if (!list.length) return "<p class='hint'>No single factor stands out.</p>";
+  const mx = Math.max(...list.map(d => Math.abs(d.effect)));
+  return '<div class="drv">' + list.map(d => { const w = Math.abs(d.effect)/mx*50, up = d.effect > 0;
+    return '<div>'+esc(d.label)+'</div><div class="track" title="'+(up?"Raises":"Lowers")+' risk"><span style="background:var(--'+(up?"high":"low")+');'+(up?"left:50%":"right:50%")+';width:'+w+'%"></span></div>'; }).join("") +
+    '</div><div class="legend"><span>&larr; lowers risk</span><span>raises risk &rarr;</span></div>';
+}
+function render(r, v){
+  const m = r.metrics, verdict = r.will_pass ? "Predicted to pass" : "Predicted to fail";
+  $("out").innerHTML = '<div class="fade">' + gauge(r.risk, r.tier) +
+    '<div class="verdict"><span class="pill '+r.tier+'"><i></i>'+r.tier+' priority</span></div>' +
+    '<div class="kpis"><div class="kpi"><span>Predicted final grade</span><b>'+r.grade.toFixed(1)+' <small>/ 20</small></b><small>likely '+r.grade_low+' to '+r.grade_high+'</small></div>' +
+    '<div class="kpi"><span>Outcome</span><b style="font-size:20px;padding-top:6px">'+verdict+'</b><small>pass mark is 10</small></div></div>' +
+    '<h3>Main factors for this student</h3>' + drivers(r.drivers) +
+    '<h3>Suggested support</h3><div class="todo"><ul>' + r.actions.map(a => "<li>"+esc(a)+"</li>").join("") + '</ul></div>' +
+    '<div class="foot">Model used: <b>'+(r.stage === "mid" ? "first and second grades" : "first grade only")+'</b>. On 130 students it had not seen, the grade was off by about '+m.mae+' points on average (R&sup2; '+m.r2+') and ROC AUC was '+m.auc+'.</div></div>';
+  $("empty").hidden = true; $("out").hidden = false;
+  $("histCard").hidden = false;
+  const tr = document.createElement("tr");
+  tr.innerHTML = "<td>"+(++n)+"</td><td>"+v.g1+"</td><td>"+(r.stage==="mid"?v.g2:"-")+"</td><td>"+v.absences+"</td><td>"+v.failures+"</td><td>"+r.grade.toFixed(1)+"</td><td>"+Math.round(r.risk*100)+"%</td><td><span class='pill "+r.tier+"' style='padding:2px 10px;font-size:12px'><i></i>"+r.tier+"</span></td>";
+  $("hist").prepend(tr);
+  if (matchMedia("(max-width:860px)").matches) $("result").scrollIntoView({behavior:"smooth", block:"start"});
+}
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = {g1:$("g1").value, absences:$("absences").value, studytime:$("studytime").value, failures:$("failures").value, goout:$("goout").value, age:$("age").value, Medu:$("Medu").value, higher:state.higher, internet:state.internet};
+  if (state.mid) v.g2 = $("g2").value;
+  const btn = $("go"), err = $("err"); btn.disabled = true; btn.textContent = "Predicting..."; err.hidden = true;
+  try {
+    const res = await fetch("/api/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(v)});
+    const j = await res.json();
+    if (!res.ok || !j.ok) throw new Error(j.error || "Something went wrong.");
+    render(j, v);
+  } catch (x) { err.textContent = x.message.includes("fetch") ? "Cannot reach the server. Start it with: python app.py" : x.message; err.hidden = false; }
+  btn.disabled = false; btn.textContent = "Predict performance";
+});
+fetch("/api/meta").then(r => r.json()).then(m => { $("chip").textContent = "Model trained on " + m.rows + " students"; }).catch(() => { $("chip").textContent = "Server offline"; });
+</script>
+</body>
+</html>
